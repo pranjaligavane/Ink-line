@@ -1,0 +1,3160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Inkline | Immersive Typewriter Writing</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #c7a483;
+      --bg-secondary: #e8d4bb;
+      --panel: rgba(70, 44, 28, 0.2);
+      --panel-strong: rgba(48, 31, 22, 0.8);
+      --panel-border: rgba(255, 246, 235, 0.22);
+      --paper: #f5e6cc;
+      --paper-deep: #ead8b9;
+      --paper-line: rgba(90, 58, 34, 0.12);
+      --paper-shadow: 0 34px 80px rgba(44, 23, 10, 0.24);
+      --paper-edge: rgba(110, 66, 39, 0.18);
+      --text: #3d2a1d;
+      --muted: #735642;
+      --accent: #9f623e;
+      --accent-soft: rgba(159, 98, 62, 0.18);
+      --ink: #301d14;
+      --cursor: #9f623e;
+      --shadow-soft: 0 18px 45px rgba(47, 27, 15, 0.14);
+      --toolbar-height: 78px;
+      --stage-width: min(900px, calc(100vw - 2rem));
+      --machine-width: min(760px, calc(100vw - 3rem));
+      --paper-width: min(500px, calc(100vw - 2rem));
+      --paper-height: clamp(340px, 42vw, 470px);
+      --font-paper: "Courier New", monospace;
+      --font-ui: Georgia, "Trebuchet MS", serif;
+      --grain:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.28), transparent 18%),
+        radial-gradient(circle at 100% 0%, rgba(255,255,255,0.18), transparent 22%),
+        radial-gradient(circle at 50% 100%, rgba(58, 33, 18, 0.08), transparent 35%);
+      --page-bg:
+        radial-gradient(circle at top, rgba(255, 234, 213, 0.3), transparent 34%),
+        linear-gradient(145deg, #9a6f4f 0%, #c9a685 42%, #a87f61 100%);
+      --paper-fill:
+        radial-gradient(circle at 0 0, rgba(255,255,255,0.35), transparent 18%),
+        linear-gradient(180deg, rgba(255,255,255,0.12), transparent 16%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.016) 0 2px, transparent 2px 7px),
+        repeating-linear-gradient(to bottom, transparent 0 34px, var(--paper-line) 34px 35px),
+        linear-gradient(180deg, var(--paper), var(--paper-deep));
+      --roller:
+        linear-gradient(180deg, #34302d 0%, #141110 100%);
+      --roller-metal:
+        linear-gradient(180deg, #beb3a8 0%, #7a6b60 100%);
+      --machine-body:
+        linear-gradient(180deg, #47413d 0%, #201b19 52%, #090808 100%);
+      --machine-keys: #f1ece4;
+      --machine-key-shadow: #171211;
+      --machine-frame: #070606;
+      --type-offset: -0.14deg;
+      --letter-bleed: 0.45px;
+      --vignette: rgba(29, 16, 11, 0.18);
+      --type-scale: 1;
+    }
+
+    body.theme-pastel {
+      --bg: #f4e5e7;
+      --bg-secondary: #eaf4f4;
+      --panel: rgba(255, 255, 255, 0.46);
+      --panel-strong: rgba(122, 122, 132, 0.82);
+      --panel-border: rgba(255, 255, 255, 0.68);
+      --paper: #fffdf8;
+      --paper-deep: #fff8f0;
+      --paper-line: rgba(173, 183, 194, 0.13);
+      --paper-shadow: 0 32px 80px rgba(147, 145, 160, 0.16);
+      --paper-edge: rgba(194, 177, 176, 0.14);
+      --text: #5a5a5a;
+      --muted: #7c8290;
+      --accent: #b7a2d6;
+      --accent-soft: rgba(183, 162, 214, 0.22);
+      --ink: #5a5a5a;
+      --cursor: #9bbdd4;
+      --shadow-soft: 0 18px 38px rgba(176, 176, 190, 0.14);
+      --page-bg:
+        radial-gradient(circle at top, rgba(255,255,255,0.42), transparent 28%),
+        radial-gradient(circle at 18% 20%, rgba(230, 221, 245, 0.45), transparent 26%),
+        radial-gradient(circle at 82% 22%, rgba(214, 234, 248, 0.38), transparent 24%),
+        linear-gradient(145deg, #fdecef 0%, #eaf4f4 50%, #fff6e5 100%);
+      --paper-fill:
+        linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.24)),
+        radial-gradient(circle at top right, rgba(230, 221, 245, 0.35), transparent 22%),
+        radial-gradient(circle at bottom left, rgba(214, 234, 248, 0.32), transparent 20%),
+        repeating-linear-gradient(to bottom, transparent 0 34px, var(--paper-line) 34px 35px),
+        linear-gradient(180deg, var(--paper), var(--paper-deep));
+      --roller:
+        linear-gradient(180deg, #c9bfdc 0%, #a8b7d8 100%);
+      --roller-metal:
+        linear-gradient(180deg, #ffffff 0%, #d9ddea 100%);
+      --machine-body:
+        linear-gradient(180deg, #6f737c 0%, #434854 52%, #22262f 100%);
+      --machine-keys: #fffaf4;
+      --machine-key-shadow: #303749;
+      --machine-frame: #1d2230;
+      --type-offset: 0deg;
+      --letter-bleed: 0.18px;
+      --vignette: rgba(155, 170, 190, 0.1);
+    }
+
+    body.theme-pastel[data-pastel-bg="pink"] {
+      --page-bg:
+        radial-gradient(circle at top, rgba(255,255,255,0.42), transparent 28%),
+        radial-gradient(circle at 18% 20%, rgba(230, 221, 245, 0.36), transparent 26%),
+        radial-gradient(circle at 82% 22%, rgba(255, 225, 231, 0.44), transparent 24%),
+        linear-gradient(145deg, #fdecef 0%, #f8dfe6 52%, #fff1f4 100%);
+    }
+
+    body.theme-pastel[data-pastel-bg="green"] {
+      --page-bg:
+        radial-gradient(circle at top, rgba(255,255,255,0.42), transparent 28%),
+        radial-gradient(circle at 22% 18%, rgba(224, 244, 232, 0.48), transparent 26%),
+        radial-gradient(circle at 80% 24%, rgba(234, 244, 244, 0.4), transparent 22%),
+        linear-gradient(145deg, #e5f4e8 0%, #dff2ea 50%, #f5fff1 100%);
+    }
+
+    body.theme-pastel[data-pastel-bg="blue"] {
+      --page-bg:
+        radial-gradient(circle at top, rgba(255,255,255,0.44), transparent 28%),
+        radial-gradient(circle at 18% 20%, rgba(214, 234, 248, 0.46), transparent 26%),
+        radial-gradient(circle at 82% 22%, rgba(229, 243, 255, 0.38), transparent 22%),
+        linear-gradient(145deg, #dfefff 0%, #d6eaf8 54%, #eef8ff 100%);
+    }
+
+    body.theme-pastel[data-pastel-bg="lavender"] {
+      --page-bg:
+        radial-gradient(circle at top, rgba(255,255,255,0.42), transparent 28%),
+        radial-gradient(circle at 18% 20%, rgba(230, 221, 245, 0.5), transparent 26%),
+        radial-gradient(circle at 82% 22%, rgba(240, 232, 255, 0.34), transparent 24%),
+        linear-gradient(145deg, #efe6fb 0%, #e6ddf5 52%, #f7f2ff 100%);
+    }
+
+    body.theme-dark {
+      color-scheme: dark;
+      --bg: #101012;
+      --bg-secondary: #1c1e25;
+      --panel: rgba(241, 225, 208, 0.08);
+      --panel-strong: rgba(13, 14, 18, 0.9);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --paper: #2c2824;
+      --paper-deep: #1c1917;
+      --paper-line: rgba(255, 235, 216, 0.07);
+      --paper-shadow: 0 36px 90px rgba(0, 0, 0, 0.5);
+      --paper-edge: rgba(255, 225, 200, 0.08);
+      --text: #f2e8dd;
+      --muted: #b8a998;
+      --accent: #e0a971;
+      --accent-soft: rgba(224, 169, 113, 0.16);
+      --ink: #f2dfcc;
+      --cursor: #e0a971;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.34);
+      --page-bg:
+        radial-gradient(circle at top, rgba(113, 83, 58, 0.16), transparent 24%),
+        radial-gradient(circle at 20% 15%, rgba(74, 86, 122, 0.18), transparent 20%),
+        linear-gradient(160deg, #0c0d12 0%, #171820 48%, #241c19 100%);
+      --paper-fill:
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 7px),
+        repeating-linear-gradient(to bottom, transparent 0 34px, var(--paper-line) 34px 35px),
+        linear-gradient(180deg, var(--paper), var(--paper-deep));
+      --roller:
+        linear-gradient(180deg, #40352e 0%, #16110f 100%);
+      --roller-metal:
+        linear-gradient(180deg, #b79776 0%, #664b3a 100%);
+      --machine-body:
+        linear-gradient(180deg, #3f4247 0%, #26292f 52%, #0d0f12 100%);
+      --machine-keys: #d9d0c4;
+      --machine-key-shadow: #121011;
+      --machine-frame: #060607;
+      --type-offset: -0.08deg;
+      --letter-bleed: 0.28px;
+      --vignette: rgba(0, 0, 0, 0.34);
+    }
+
+    body.paper-clean {
+      --paper-fill:
+        linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0)),
+        repeating-linear-gradient(to bottom, transparent 0 34px, var(--paper-line) 34px 35px),
+        linear-gradient(180deg, var(--paper), var(--paper-deep));
+    }
+
+    body.paper-textured {
+      --paper-fill:
+        radial-gradient(circle at 0 0, rgba(255,255,255,0.35), transparent 18%),
+        linear-gradient(180deg, rgba(255,255,255,0.12), transparent 16%),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.016) 0 2px, transparent 2px 7px),
+        repeating-linear-gradient(to bottom, transparent 0 34px, var(--paper-line) 34px 35px),
+        linear-gradient(180deg, var(--paper), var(--paper-deep));
+    }
+
+    body.paper-aged {
+      --paper-fill:
+        radial-gradient(circle at top left, rgba(184, 128, 64, 0.14), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(82, 48, 24, 0.09), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0)),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.02) 0 2px, transparent 2px 8px),
+        repeating-linear-gradient(to bottom, transparent 0 34px, var(--paper-line) 34px 35px),
+        linear-gradient(180deg, color-mix(in srgb, var(--paper) 92%, #c99656), var(--paper-deep));
+    }
+
+    body.font-classic {
+      --font-paper: "Courier New", monospace;
+      --type-offset: -0.14deg;
+      --letter-bleed: 0.42px;
+    }
+
+    body.font-serif {
+      --font-paper: Georgia, serif;
+      --type-offset: 0deg;
+      --letter-bleed: 0.16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--font-ui);
+      background: var(--page-bg);
+      color: var(--text);
+    }
+
+    body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      transition: background 380ms ease, color 220ms ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--grain);
+      opacity: 0.8;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 50%, var(--vignette) 100%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    @supports (height: 100dvh) {
+      body,
+      .app-shell {
+        min-height: 100dvh;
+      }
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      padding: 1rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1rem;
+      position: relative;
+    }
+
+    .topbar,
+    .mobile-dock,
+    .panel {
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow-soft);
+      transition: background 260ms ease, border-color 260ms ease, transform 180ms ease;
+    }
+
+    .topbar,
+    .mobile-dock {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem 1rem;
+      border-radius: 20px;
+    }
+
+    .topbar {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 3.1rem;
+      height: 3.1rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.3);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255,255,255,0.38), transparent 32%),
+        linear-gradient(180deg, #d9c6a5 0%, #9f7c57 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        0 8px 18px rgba(0,0,0,0.12);
+    }
+
+    .brand-mark svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand h1,
+    .brand p {
+      margin: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.22rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+      outline: none;
+    }
+
+    button,
+    select,
+    .chip,
+    .timer-box {
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12);
+      transition: transform 180ms ease, box-shadow 180ms ease, background 220ms ease, border-color 220ms ease, color 220ms ease;
+    }
+
+    button,
+    .chip {
+      min-height: 2.6rem;
+      padding: 0.58rem 0.95rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    button:hover,
+    .chip:hover,
+    select:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+    }
+
+    button:active,
+    .chip:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    button.active,
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 40%, white);
+      color: color-mix(in srgb, var(--text) 88%, black);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 18px rgba(0,0,0,0.06);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 330px);
+      gap: 1rem;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .writer-wrap {
+      min-height: auto;
+      display: block;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .typewriter-stage {
+      width: var(--stage-width);
+      height: clamp(560px, 72vw, 720px);
+      max-width: 100%;
+      margin: 0 auto;
+      display: block;
+      position: relative;
+      padding: 0;
+    }
+
+    .typewriter-visual {
+      width: var(--machine-width);
+      height: clamp(320px, 42vw, 430px);
+      position: absolute;
+      left: 50%;
+      top: clamp(120px, 14vw, 150px);
+      bottom: auto;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 26px 28px rgba(0, 0, 0, 0.14));
+      transition: transform 280ms ease, opacity 220ms ease;
+    }
+
+    .typewriter-visual.bump {
+      transform: translateX(-50%) translateY(1px) scale(0.998);
+    }
+
+    .roller {
+      position: absolute;
+      top: 46px;
+      left: 14%;
+      right: 14%;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--roller);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,0.12),
+        inset 0 -4px 10px rgba(0,0,0,0.28),
+        0 1px 0 rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .roller::before {
+      content: "";
+      position: absolute;
+      inset: 4px 16px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.14), rgba(255,255,255,0), rgba(255,255,255,0.14));
+      border-radius: inherit;
+    }
+
+    .roller::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 24%;
+      height: 100%;
+      transform: translateX(calc(-50% + var(--carriage-shift, 0px)));
+      background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.08));
+      border-radius: inherit;
+      transition: transform 90ms linear;
+    }
+
+    .roller-knob {
+      position: absolute;
+      top: 34px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--roller-metal);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -6px 10px rgba(0,0,0,0.16);
+    }
+
+    .roller-knob {
+      left: calc(14% - 14px);
+    }
+
+    .roller-knob.right {
+      left: auto;
+      right: calc(14% - 14px);
+    }
+
+    .carriage-rail {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 67px;
+      height: 10px;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, #b6b0a9 0%, #5d5854 48%, #1f1c1a 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.25),
+        0 1px 0 rgba(255,255,255,0.08);
+      z-index: 2;
+    }
+
+    .carriage-scale {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      top: 78px;
+      height: 12px;
+      border-radius: 999px;
+      background:
+        repeating-linear-gradient(90deg, rgba(214, 208, 198, 0.7) 0 1px, transparent 1px 9px),
+        linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.08));
+      opacity: 0.78;
+      z-index: 3;
+    }
+
+    .paper-guides {
+      position: absolute;
+      left: 23%;
+      right: 23%;
+      top: 58px;
+      height: 22px;
+      z-index: 3;
+    }
+
+    .paper-guides::before,
+    .paper-guides::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background:
+        linear-gradient(180deg, #7d746d 0%, #312b28 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .paper-guides::before {
+      left: 6%;
+    }
+
+    .paper-guides::after {
+      right: 6%;
+    }
+
+    .typewriter-body {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 0;
+      height: 246px;
+      border-radius: 26px 26px 18px 18px;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255,255,255,0.1), transparent 18%),
+        linear-gradient(180deg, rgba(255,255,255,0.1), transparent 16%),
+        var(--machine-body);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.15),
+        inset 0 -20px 28px rgba(0,0,0,0.22),
+        0 6px 18px rgba(0,0,0,0.16);
+    }
+
+    .typewriter-body::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 58px;
+      width: 40%;
+      height: 58px;
+      transform: translateX(-50%);
+      border-radius: 0 0 160px 160px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.07), transparent 28%),
+        repeating-linear-gradient(90deg, rgba(181,176,168,0.72) 0 1px, transparent 1px 6px);
+      opacity: 0.9;
+    }
+
+    .typewriter-body::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      top: 74px;
+      height: 10px;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.12), rgba(0,0,0,0.35));
+      opacity: 0.92;
+    }
+
+    .typewriter-top {
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      top: 88px;
+      height: 36px;
+      border-radius: 18px 18px 8px 8px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), transparent 30%),
+        linear-gradient(180deg, #2c2826 0%, #131111 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.1),
+        0 2px 0 rgba(0,0,0,0.35);
+      z-index: 3;
+    }
+
+    .typebasket {
+      position: absolute;
+      left: 50%;
+      top: 126px;
+      width: 50%;
+      height: 108px;
+      transform: translateX(-50%);
+      border-radius: 0 0 180px 180px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.06), transparent 28%),
+        repeating-linear-gradient(90deg, rgba(193,188,180,0.82) 0 1px, transparent 1px 6px);
+      opacity: 0.88;
+      clip-path: ellipse(50% 58% at 50% 28%);
+      z-index: 2;
+    }
+
+    .typebasket::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      width: 64%;
+      height: 34px;
+      transform: translateX(-50%);
+      border-radius: 0 0 120px 120px;
+      border: 2px solid rgba(116, 110, 101, 0.6);
+      border-top: 0;
+    }
+
+    .machine-feet {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      bottom: -6px;
+      height: 18px;
+      border-radius: 0 0 16px 16px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), transparent),
+        linear-gradient(180deg, #181515 0%, #050404 100%);
+      z-index: 1;
+    }
+
+    .side-arms {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 88px;
+      height: 138px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .side-arms::before,
+    .side-arms::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 58px;
+      height: 132px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), transparent 26%),
+        linear-gradient(180deg, #312d2b 0%, #0f0d0d 100%);
+      clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .side-arms::before {
+      left: 0;
+    }
+
+    .side-arms::after {
+      right: 0;
+      transform: scaleX(-1);
+    }
+
+    .keybed {
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 22px;
+      display: grid;
+      gap: 0.46rem;
+      align-content: end;
+      z-index: 4;
+    }
+
+    .keybed-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .keybed-row:nth-child(2) {
+      padding-left: 1.2rem;
+    }
+
+    .keybed-row:nth-child(3) {
+      padding-left: 0.4rem;
+    }
+
+    .keycap {
+      min-width: clamp(28px, 2.6vw, 34px);
+      width: clamp(28px, 2.6vw, 34px);
+      height: clamp(28px, 2.6vw, 34px);
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,0.88), rgba(255,255,255,0.2) 58%, transparent 60%),
+        linear-gradient(180deg, #3b3533 0%, #171413 100%);
+      border: 2px solid rgba(10, 8, 8, 0.9);
+      box-shadow:
+        0 10px 0 var(--machine-key-shadow),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      font-family: "Courier New", monospace;
+      font-size: clamp(0.52rem, 0.56vw, 0.68rem);
+      font-weight: 700;
+      color: #f6f0e8;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      transition: transform 110ms ease, background 110ms ease, box-shadow 110ms ease, filter 110ms ease;
+    }
+
+    .keycap.active {
+      transform: translateY(4px);
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,0.82), rgba(255,255,255,0.16) 58%, transparent 60%),
+        linear-gradient(180deg, #4b4541 0%, #1c1816 100%);
+      box-shadow:
+        0 4px 0 var(--machine-key-shadow),
+        inset 0 1px 0 rgba(255,255,255,0.08),
+        0 0 18px color-mix(in srgb, var(--accent) 36%, transparent);
+      filter: brightness(1.04);
+    }
+
+    .keycap.wide {
+      width: clamp(54px, 5.8vw, 74px);
+      border-radius: 18px;
+    }
+
+    .keycap.space {
+      width: clamp(180px, 24vw, 280px);
+      border-radius: 999px;
+    }
+
+    .keycap-label {
+      pointer-events: none;
+      width: 68%;
+      height: 68%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255,255,255,0.96), rgba(223,214,201,0.98) 75%, rgba(175,164,150,0.92) 100%);
+      color: #1f1612;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.8),
+        0 1px 2px rgba(0,0,0,0.22);
+      transform: translateY(1px);
+    }
+
+    .keycap.wide .keycap-label,
+    .keycap.space .keycap-label {
+      width: calc(100% - 8px);
+      border-radius: 999px;
+      font-size: clamp(0.4rem, 0.46vw, 0.52rem);
+    }
+
+    .paper {
+      width: var(--paper-width);
+      height: var(--paper-height);
+      max-height: 100%;
+      position: absolute;
+      left: 50%;
+      top: 1.1rem;
+      overflow: hidden;
+      background: var(--paper-fill);
+      border-radius: 12px 12px 8px 8px;
+      border: 1px solid var(--paper-edge);
+      box-shadow: var(--paper-shadow);
+      transform: translateX(-50%) rotate(var(--type-offset));
+      transition: transform 260ms ease, box-shadow 260ms ease, background 320ms ease;
+      z-index: 3;
+      margin-top: 0;
+    }
+
+    .paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.24), transparent 12%),
+        linear-gradient(90deg, rgba(255,255,255,0.14), transparent 8%, transparent 92%, rgba(0,0,0,0.03));
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .paper.returning {
+      animation: carriage-return 340ms cubic-bezier(.24,.93,.42,1);
+    }
+
+    @keyframes carriage-return {
+      0% { transform: translateX(-50%) rotate(var(--type-offset)); }
+      30% { transform: translateX(calc(-50% - 18px)) rotate(calc(var(--type-offset) - 0.06deg)); }
+      70% { transform: translateX(calc(-50% + 8px)) rotate(calc(var(--type-offset) + 0.03deg)); }
+      100% { transform: translateX(-50%) rotate(var(--type-offset)); }
+    }
+
+    .paper-header {
+      position: absolute;
+      top: 1rem;
+      left: 1.6rem;
+      right: 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      z-index: 3;
+    }
+
+    .paper-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      min-width: 0;
+      max-width: 72%;
+      pointer-events: auto;
+      text-transform: none;
+      letter-spacing: 0.03em;
+    }
+
+    .paper-title {
+      display: inline-block;
+      min-width: 0;
+      max-width: 100%;
+      padding-bottom: 0.05rem;
+      border-bottom: 1px solid transparent;
+      cursor: text;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: opacity 180ms ease, border-color 180ms ease;
+    }
+
+    .paper-title:hover {
+      opacity: 0.78;
+      border-color: color-mix(in srgb, var(--muted) 45%, transparent);
+    }
+
+    .paper-title-edit {
+      width: min(360px, 46vw);
+      max-width: 100%;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: inherit;
+    }
+
+    .paper-title-edit::placeholder {
+      color: color-mix(in srgb, var(--muted) 70%, transparent);
+      text-transform: none;
+      letter-spacing: 0.02em;
+    }
+
+    .paper-title-edit.hidden,
+    .paper-title.hidden,
+    .title-edit-hint.hidden {
+      display: none;
+    }
+
+    .title-edit-hint {
+      display: none;
+    }
+
+    .writer-shell {
+      position: absolute;
+      inset: 0;
+      padding: 4.1rem 2rem 2rem;
+      overflow: auto;
+      cursor: text;
+      -webkit-overflow-scrolling: touch;
+      z-index: 2;
+    }
+
+    .writer-shell:focus-within {
+      box-shadow: inset 0 0 0 1px rgba(159, 98, 62, 0.08);
+    }
+
+    .writer-render {
+      min-height: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+      font-family: var(--font-paper);
+      font-size: clamp(1rem, 0.88rem + 0.52vw, 1.28rem);
+      font-size: calc(clamp(1rem, 0.88rem + 0.52vw, 1.28rem) * var(--type-scale));
+      line-height: 2rem;
+      letter-spacing: 0.02em;
+      text-shadow:
+        var(--letter-bleed) 0 rgba(0, 0, 0, 0.08),
+        0 0 0 rgba(0, 0, 0, 0.16);
+      user-select: none;
+      transform: translateY(var(--paper-roll, 0px));
+      transition: transform 240ms ease, font-size 180ms ease;
+      will-change: transform;
+    }
+
+    .writer-line {
+      min-height: 2rem;
+    }
+
+    .char {
+      position: relative;
+      display: inline-block;
+      opacity: var(--char-opacity, 1);
+      transform: translateY(var(--char-jitter-y, 0px)) rotate(var(--char-rotate, 0deg));
+      transition: opacity 120ms ease;
+    }
+
+    .char.space {
+      width: 0.61ch;
+    }
+
+    .char.fresh {
+      animation: strike 140ms ease;
+    }
+
+    @keyframes strike {
+      0% { opacity: 0; transform: translateY(calc(var(--char-jitter-y, 0px) - 1px)) scale(1.02); }
+      100% { opacity: var(--char-opacity, 1); transform: translateY(var(--char-jitter-y, 0px)) rotate(var(--char-rotate, 0deg)); }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.65ch;
+      height: 1.32rem;
+      vertical-align: middle;
+      margin-left: 0.04ch;
+      transform: translateY(0.18rem);
+      border-radius: 2px;
+      background: var(--cursor);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--cursor) 30%, transparent);
+      animation: blink 1.05s steps(1) infinite;
+    }
+
+    .cursor.typing {
+      animation: none;
+      opacity: 1;
+    }
+
+    @keyframes blink {
+      0%, 48% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .ghost-placeholder {
+      position: absolute;
+      left: 2rem;
+      right: 2rem;
+      top: 4.25rem;
+      color: color-mix(in srgb, var(--muted) 78%, transparent);
+      font-family: var(--font-paper);
+      font-size: calc(clamp(1rem, 0.88rem + 0.52vw, 1.28rem) * var(--type-scale));
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 240ms ease, transform 240ms ease;
+      animation: placeholder-glow 2.8s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    .ghost-placeholder.visible {
+      opacity: 0.92;
+      transform: translateY(0);
+    }
+
+    .ghost-placeholder.hidden {
+      opacity: 0;
+      transform: translateY(-6px);
+      animation: none;
+    }
+
+    .typing-callout {
+      position: absolute;
+      left: 50%;
+      top: 4.4rem;
+      transform: translateX(-50%);
+      padding: 0.62rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.54);
+      border: 1px solid rgba(255,255,255,0.65);
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+      z-index: 4;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .typing-callout.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-8px);
+    }
+
+    @keyframes placeholder-glow {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 0.46; }
+    }
+
+    .start-hint {
+      position: absolute;
+      right: 1.3rem;
+      bottom: 1.2rem;
+      padding: 0.56rem 0.82rem;
+      border-radius: 999px;
+      background: rgba(64, 42, 29, 0.08);
+      backdrop-filter: blur(8px);
+      color: var(--muted);
+      font-size: 0.84rem;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+      z-index: 3;
+    }
+
+    .start-hint.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .input-proxy {
+      position: absolute;
+      opacity: 0.001;
+      pointer-events: none;
+      left: 2rem;
+      top: 4.5rem;
+      width: calc(100% - 4rem);
+      height: calc(100% - 6rem);
+      resize: none;
+      z-index: 1;
+    }
+
+    .sidepanel {
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      gap: 0.9rem;
+      align-content: start;
+    }
+
+    .panel {
+      padding: 1rem;
+      border-radius: 20px;
+    }
+
+    .panel h2,
+    .panel p {
+      margin: 0;
+    }
+
+    .panel h2 {
+      font-size: 0.98rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .stat {
+      padding: 0.9rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      transition: background 220ms ease, transform 180ms ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-1px);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .stack {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .stack.tight {
+      gap: 0.45rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.58rem;
+      align-items: center;
+    }
+
+    label.small {
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      min-width: 0;
+      flex: 1 1 130px;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      min-height: 2.7rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .toggle-option {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-height: 2.7rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .toggle-option input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .ink-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .pastel-backgrounds {
+      display: none;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    body.theme-pastel .pastel-backgrounds {
+      display: flex;
+    }
+
+    .swatch {
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.7);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.12);
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .swatch.active {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .prompt-card {
+      min-height: 6rem;
+      padding: 0.95rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.09);
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .prompt-text {
+      line-height: 1.45;
+    }
+
+    .timer-box {
+      min-height: 3rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .timer-readout {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .mobile-dock {
+      display: none;
+      justify-content: space-between;
+      position: sticky;
+      bottom: 0;
+      z-index: 8;
+      border-radius: 18px;
+    }
+
+    .focus-exit {
+      display: none;
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 0.85rem);
+      right: 0.85rem;
+      z-index: 24;
+      min-height: 2.75rem;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      color: #fff8f0;
+      border: 1px solid color-mix(in srgb, white 22%, transparent);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+    }
+
+    .dock-button {
+      flex: 1 1 0;
+      min-width: 0;
+      border-radius: 14px;
+      text-align: center;
+      min-height: 3rem;
+    }
+
+    .statusline {
+      position: absolute;
+      left: 50%;
+      bottom: 1rem;
+      transform: translateX(-50%);
+      width: min(92vw, 460px);
+      padding: 0.74rem 1rem;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      color: #fff8f0;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 16;
+    }
+
+    .statusline.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-3px);
+    }
+
+    .shaking .writer-render {
+      transform: translateY(var(--paper-roll, 0px)) translateX(1px);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    body.distraction-free .topbar,
+    body.distraction-free .sidepanel,
+    body.distraction-free .mobile-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    body.distraction-free .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    body.distraction-free .paper {
+      width: min(620px, calc(100vw - 1rem));
+      height: min(72vh, 560px);
+    }
+
+    body.distraction-free .app-shell {
+      padding: 0.5rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1100px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .writer-wrap {
+        min-height: auto;
+      }
+
+      .sidepanel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell {
+        padding: 0.75rem 0.75rem calc(var(--toolbar-height) + 0.8rem);
+      }
+
+      .toolbar-group.primary-controls,
+      .toolbar-group.secondary-controls {
+        display: none;
+      }
+
+      .typewriter-stage {
+        width: 100%;
+        height: clamp(560px, 148vw, 700px);
+      }
+
+      .typewriter-visual {
+        width: min(100%, calc(100% - 1rem));
+        height: clamp(250px, 69vw, 330px);
+        top: clamp(205px, 55vw, 270px);
+      }
+
+      .typewriter-body {
+        height: 178px;
+      }
+
+      .roller {
+        top: 34px;
+      }
+
+      .keybed {
+        left: 9%;
+        right: 9%;
+        bottom: 16px;
+        gap: 0.22rem;
+      }
+
+      .keybed-row {
+        gap: 0.22rem;
+      }
+
+      .keycap {
+        min-width: 22px;
+        width: 22px;
+        height: 22px;
+        font-size: 0.46rem;
+      }
+
+      .keycap.wide {
+        width: 42px;
+        border-radius: 14px;
+      }
+
+      .keycap.space {
+        width: min(176px, 46vw);
+      }
+
+      .paper {
+        width: min(340px, calc(100vw - 2rem));
+        height: clamp(360px, 88vw, 450px);
+        top: 0.5rem;
+      }
+
+      .writer-shell {
+        padding: 3.9rem 1.15rem 8.75rem;
+      }
+
+      .ghost-placeholder {
+        left: 1.15rem;
+        right: 1.15rem;
+        top: 4rem;
+      }
+
+      .roller-paper {
+        display: none;
+      }
+
+      .typing-callout {
+        top: 4.1rem;
+        width: calc(100% - 3rem);
+        text-align: center;
+      }
+
+      .sidepanel {
+        grid-template-columns: 1fr;
+        margin-top: 0.75rem;
+      }
+
+      .mobile-dock {
+        display: flex;
+      }
+
+      body.distraction-free .focus-exit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .brand p {
+        display: none;
+      }
+
+      .paper-header {
+        left: 1.15rem;
+        right: 1.15rem;
+      }
+
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .typewriter-visual {
+        opacity: 0.92;
+      }
+
+      .typewriter-stage {
+        height: clamp(540px, 152vw, 650px);
+      }
+
+      .paper {
+        width: min(318px, calc(100vw - 2rem));
+        height: clamp(340px, 86vw, 420px);
+      }
+
+      .typewriter-visual {
+        width: min(100%, calc(100% - 1.2rem));
+        height: clamp(235px, 67vw, 305px);
+        top: clamp(190px, 53vw, 245px);
+      }
+
+      .roller-knob {
+        width: 38px;
+        height: 38px;
+      }
+
+      .roller-knob {
+        left: calc(14% - 10px);
+      }
+
+      .roller-knob.right {
+        left: auto;
+        right: calc(14% - 10px);
+      }
+    }
+
+    @media (min-width: 1101px) {
+      .writer-wrap {
+        position: sticky;
+        top: 1rem;
+        align-self: start;
+      }
+    }
+
+    @media print {
+      body.print-hide-title #paperThemeLabel,
+      body.print-hide-date #saveState {
+        visibility: hidden !important;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      .paper,
+      .paper * {
+        visibility: visible;
+      }
+
+      body {
+        background: white;
+      }
+
+      .typewriter-visual,
+      .topbar,
+      .mobile-dock,
+      .sidepanel,
+      .start-hint,
+      .ghost-placeholder,
+      .statusline {
+        display: none !important;
+      }
+
+      .paper {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: auto;
+        min-height: 100%;
+        transform: none;
+        box-shadow: none;
+        border: 0;
+      }
+
+      .writer-shell {
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body class="theme-vintage paper-textured font-classic">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <defs>
+              <radialGradient id="crestShine" cx="30%" cy="22%" r="70%">
+                <stop offset="0%" stop-color="#fff6df" stop-opacity="0.55"/>
+                <stop offset="40%" stop-color="#d8c1a1" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#9f7c57" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="crestBody" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#ecd8bb"/>
+                <stop offset="100%" stop-color="#9f7c57"/>
+              </linearGradient>
+              <linearGradient id="crestInk" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#4c3522"/>
+                <stop offset="100%" stop-color="#1f150d"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="45" fill="url(#crestBody)"/>
+            <circle cx="50" cy="50" r="45" fill="url(#crestShine)"/>
+            <circle cx="50" cy="50" r="33" fill="none" stroke="url(#crestInk)" stroke-width="3.2"/>
+            <path fill="url(#crestInk)" d="M50 20c6 8 6 18 0 26-6-8-6-18 0-26Zm0 18 7 18c1 3 4 6 9 7-3 4-8 5-12 2l-4-3-4 3c-4 3-9 2-12-2 5-1 8-4 9-7l7-18Zm-18 4c4 0 8 2 10 6-2 5-7 8-13 8-2-5-1-10 3-14Zm36 0c4 4 5 9 3 14-6 0-11-3-13-8 2-4 6-6 10-6Zm-18 24c4 6 5 11 0 17-5-6-4-11 0-17Z"/>
+            <path fill="url(#crestInk)" d="M46 28h8l-1 7h-6l-1-7Zm1 40h6l1 6h-8l1-6Z" opacity="0.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Inkline</h1>
+          <p>Quiet writing with a living typewriter page.</p>
+        </div>
+      </div>
+
+      <div class="toolbar-group primary-controls">
+        <button id="soundToggle" class="active" type="button">Sound On</button>
+        <button id="backspaceToggle" type="button">Backspace Free</button>
+        <button id="focusToggle" type="button">Focus Mode</button>
+        <button id="clearText" type="button">Clear</button>
+        <button id="promptInject" type="button">Use Prompt</button>
+      </div>
+
+      <div class="toolbar-group secondary-controls">
+        <button id="fontDown" type="button">A-</button>
+        <button id="fontUp" type="button">A+</button>
+        <button id="exportTxt" type="button">TXT</button>
+        <button id="exportImg" type="button">Image</button>
+        <button id="exportPdf" type="button">PDF</button>
+        <button id="copyText" type="button">Copy</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="writer-wrap">
+        <div class="typewriter-stage">
+          <div class="typewriter-visual" id="typewriterVisual" aria-hidden="true">
+            <div class="roller" id="roller"></div>
+            <div class="roller-knob"></div>
+            <div class="roller-knob right"></div>
+            <div class="carriage-rail"></div>
+            <div class="carriage-scale"></div>
+            <div class="paper-guides"></div>
+            <div class="typewriter-top"></div>
+            <div class="typebasket"></div>
+            <div class="typewriter-body"></div>
+            <div class="side-arms"></div>
+            <div class="machine-feet"></div>
+            <div class="keybed" id="keybed"></div>
+          </div>
+
+          <div class="paper" id="paper">
+            <div class="paper-header">
+              <div class="paper-title-wrap">
+                <span id="paperThemeLabel" class="paper-title" tabindex="0" role="button" aria-label="Edit writing space title">TITLE</span>
+                <input id="paperTitleInput" class="paper-title-edit hidden" type="text" maxlength="40" placeholder="Enter your name or title..." aria-label="Paper title">
+                <span id="titleEditHint" class="title-edit-hint">Edit</span>
+              </div>
+              <span id="saveState"></span>
+            </div>
+
+            <div class="typing-callout" id="typingCallout">Tap the page and let Inkline catch your thoughts...</div>
+            <div class="ghost-placeholder visible" id="ghostPlaceholder">Tap the page and let Inkline catch your thoughts...</div>
+
+            <div class="writer-shell" id="writerShell" tabindex="0" role="textbox" aria-label="Writing area" aria-multiline="true">
+              <div class="writer-render" id="writerRender"></div>
+            </div>
+
+            <label class="sr-only" for="inputProxy">Hidden keyboard input</label>
+            <textarea id="inputProxy" class="input-proxy" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"></textarea>
+            <div class="start-hint" id="startHint">Tap anywhere to start typing</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidepanel">
+        <section class="panel">
+          <h2>Session</h2>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">Words</div>
+              <div class="stat-value" id="wordCount">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Characters</div>
+              <div class="stat-value" id="charCount">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Reading Time</div>
+              <div class="stat-value" id="readTime">0m</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Typing Pace</div>
+              <div class="stat-value" id="wpmStat">0 WPM</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel stack">
+          <h2>Atmosphere</h2>
+          <div class="row">
+            <button id="ambienceOff" class="chip active" type="button">Quiet</button>
+            <button id="ambienceRain" class="chip" type="button">Rain</button>
+            <button id="ambienceCafe" class="chip" type="button">Cafe</button>
+            <button id="ambienceSoft" class="chip" type="button">Soft Keys</button>
+          </div>
+          <label class="small" for="volumeControl">
+            Sound volume
+            <input id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.45">
+          </label>
+        </section>
+
+        <section class="panel stack">
+          <h2>Customize</h2>
+          <div class="row">
+            <button class="chip theme-btn active" data-theme="vintage" type="button">Vintage</button>
+            <button class="chip theme-btn" data-theme="pastel" type="button">Pastel</button>
+            <button class="chip theme-btn" data-theme="dark" type="button">Dark</button>
+          </div>
+          <div class="row">
+            <label class="small" for="paperStyle">
+              Paper style
+              <select id="paperStyle">
+                <option value="textured">Textured</option>
+                <option value="clean">Clean</option>
+                <option value="aged">Aged</option>
+              </select>
+            </label>
+            <label class="small" for="fontStyle">
+              Font
+              <select id="fontStyle">
+                <option value="classic">Typewriter</option>
+                <option value="serif">Serif</option>
+              </select>
+            </label>
+          </div>
+          <div class="stack tight">
+            <span class="muted">Ink color</span>
+            <div class="ink-swatches" id="inkSwatches"></div>
+          </div>
+          <div class="stack tight pastel-backgrounds" id="pastelBackgrounds">
+            <span class="muted">Pastel background</span>
+            <div class="ink-swatches" id="pastelBgSwatches"></div>
+          </div>
+        </section>
+
+        <section class="panel stack">
+          <h2>Prompt</h2>
+          <div class="prompt-card">
+            <div class="prompt-text" id="promptText"></div>
+            <div class="row">
+              <button id="newPrompt" type="button">New Prompt</button>
+              <button id="rewriteText" type="button">Vintage Polish</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel stack">
+          <h2>Export</h2>
+          <label class="toggle-option" for="includeTitleExport">
+            <input id="includeTitleExport" type="checkbox" checked>
+            <span>Include title in exports</span>
+          </label>
+          <label class="toggle-option" for="includeDateExport">
+            <input id="includeDateExport" type="checkbox" checked>
+            <span>Include date in exports</span>
+          </label>
+        </section>
+
+        <section class="panel stack">
+          <h2>Focus Timer</h2>
+          <div class="timer-box">
+            <div class="timer-readout" id="timerReadout">15:00</div>
+            <div class="row">
+              <input id="timerMinutes" type="number" min="1" max="90" value="15" aria-label="Focus timer minutes">
+              <button id="timerToggle" type="button">Start</button>
+            </div>
+          </div>
+          <p class="muted">A light writing timer for short sprints.</p>
+        </section>
+      </aside>
+    </main>
+
+    <nav class="mobile-dock" aria-label="Mobile controls">
+      <button class="dock-button" id="mobileSound" type="button">Sound</button>
+      <button class="dock-button" id="mobileTheme" type="button">Theme</button>
+      <button class="dock-button" id="mobileFocus" type="button">Focus</button>
+      <button class="dock-button" id="mobileExport" type="button">Export</button>
+    </nav>
+    <button class="focus-exit" id="mobileFocusExit" type="button" aria-label="Exit focus mode">Exit Focus</button>
+  </div>
+
+  <div class="statusline" id="statusline" role="status" aria-live="polite"></div>
+
+  <script>
+    const storageKey = "inkline-state-v3";
+    const defaultPaperTitle = "TITLE";
+    const promptPool = [
+      "Write the first page of a letter you never sent, but this time tell the truth.",
+      "A room remembers every conversation ever held inside it. Describe tonight.",
+      "Write about a city where every lamp post whispers a different secret at dusk.",
+      "Begin with a train ticket found inside an old library book.",
+      "Describe a rainy afternoon from the perspective of a half-finished poem.",
+      "Someone inherits a typewriter that only works after midnight.",
+      "Write a scene where two people avoid saying the one thing that matters most.",
+      "Describe the exact moment a life changes without anyone noticing."
+    ];
+
+    const inkOptions = [
+      { name: "Sepia", value: "#301d14" },
+      { name: "Slate", value: "#465568" },
+      { name: "Forest", value: "#325646" },
+      { name: "Burgundy", value: "#6a2e31" },
+      { name: "Midnight", value: "#1f2940" }
+    ];
+
+    const pastelBackgroundOptions = [
+      { name: "Green", value: "green", color: "#dff2ea" },
+      { name: "Blue", value: "blue", color: "#d6eaf8" },
+      { name: "Pink", value: "pink", color: "#fdecef" },
+      { name: "Lavender", value: "lavender", color: "#e6ddf5" }
+    ];
+
+    const keybedRows = [
+      ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+      ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "BACKSPACE"],
+      ["SPACE"]
+    ];
+
+    const paper = document.getElementById("paper");
+    const roller = document.getElementById("roller");
+    const writerShell = document.getElementById("writerShell");
+    const writerRender = document.getElementById("writerRender");
+    const inputProxy = document.getElementById("inputProxy");
+    const startHint = document.getElementById("startHint");
+    const typingCallout = document.getElementById("typingCallout");
+    const ghostPlaceholder = document.getElementById("ghostPlaceholder");
+    const statusline = document.getElementById("statusline");
+    const saveState = document.getElementById("saveState");
+    const wordCount = document.getElementById("wordCount");
+    const charCount = document.getElementById("charCount");
+    const readTime = document.getElementById("readTime");
+    const wpmStat = document.getElementById("wpmStat");
+    const promptText = document.getElementById("promptText");
+    const timerReadout = document.getElementById("timerReadout");
+    const timerMinutes = document.getElementById("timerMinutes");
+    const paperThemeLabel = document.getElementById("paperThemeLabel");
+    const paperTitleInput = document.getElementById("paperTitleInput");
+    const titleEditHint = document.getElementById("titleEditHint");
+    const inkSwatches = document.getElementById("inkSwatches");
+    const pastelBgSwatches = document.getElementById("pastelBgSwatches");
+    const typewriterVisual = document.getElementById("typewriterVisual");
+    const keybed = document.getElementById("keybed");
+
+    const state = {
+      text: "",
+      cursorIndex: 0,
+      soundOn: true,
+      volume: 0.45,
+      noBackspace: false,
+      theme: "vintage",
+      paper: "textured",
+      font: "classic",
+      ink: inkOptions[0].value,
+      pastelBg: "pink",
+      exportIncludeTitle: true,
+      exportIncludeDate: true,
+      promptIndex: 0,
+      focusMode: false,
+      ambience: "off",
+      timerRunning: false,
+      timerTotalSeconds: 900,
+      timerRemainingSeconds: 900,
+      title: defaultPaperTitle,
+      fontScale: 1,
+      writingDate: "",
+      typingEvents: [],
+      lastInsertedIndex: -1,
+      isTyping: false,
+      paperRollOffset: 0,
+      titleEditing: false
+    };
+
+    let audioCtx = null;
+    let ambienceNodes = [];
+    let saveTimer = null;
+    let statusTimer = null;
+    let timerInterval = null;
+    let typingPulseTimer = null;
+    let keybedPulseTimers = new Map();
+    let lastProxyValue = "";
+    let suppressInputSync = false;
+
+    function init() {
+      restoreState();
+      buildKeybed();
+      buildInkSwatches();
+      buildPastelBackgroundSwatches();
+      applyStateToUI();
+      updatePrompt(false);
+      updateStats();
+      updateTimerUI();
+      updateWritingDate();
+      updatePaperRoll();
+      renderText();
+      bindEvents();
+      setSaveState();
+      requestAnimationFrame(() => {
+        focusTyping();
+      });
+    }
+
+    function bindEvents() {
+      paper.addEventListener("click", focusTyping);
+      writerShell.addEventListener("click", focusTyping);
+      writerShell.addEventListener("focus", focusTyping);
+      document.addEventListener("keydown", handleGlobalKeydown);
+
+      inputProxy.addEventListener("beforeinput", handleBeforeInput);
+      inputProxy.addEventListener("input", handleProxyInputFallback);
+      inputProxy.addEventListener("keydown", handleKeydown);
+      inputProxy.addEventListener("focus", () => {
+        startHint.classList.add("hidden");
+        typingCallout.classList.add("hidden");
+      });
+
+      document.addEventListener("selectionchange", keepProxyCursorAtEnd);
+
+      document.getElementById("soundToggle").addEventListener("click", toggleSound);
+      document.getElementById("mobileSound").addEventListener("click", toggleSound);
+      document.getElementById("backspaceToggle").addEventListener("click", toggleBackspaceMode);
+      document.getElementById("focusToggle").addEventListener("click", toggleFocusMode);
+      document.getElementById("mobileFocus").addEventListener("click", toggleFocusMode);
+      document.getElementById("mobileFocusExit").addEventListener("click", exitFocusMode);
+      document.getElementById("clearText").addEventListener("click", clearText);
+      document.getElementById("promptInject").addEventListener("click", insertPromptIntoText);
+      document.getElementById("newPrompt").addEventListener("click", () => updatePrompt(true));
+      document.getElementById("rewriteText").addEventListener("click", vintagePolish);
+      document.getElementById("copyText").addEventListener("click", copyText);
+      document.getElementById("fontDown").addEventListener("click", () => adjustFontScale(-0.08));
+      document.getElementById("fontUp").addEventListener("click", () => adjustFontScale(0.08));
+      document.getElementById("exportTxt").addEventListener("click", exportTxt);
+      document.getElementById("exportPdf").addEventListener("click", exportPdf);
+      document.getElementById("exportImg").addEventListener("click", exportImage);
+      document.getElementById("mobileExport").addEventListener("click", exportImage);
+      document.getElementById("includeTitleExport").addEventListener("change", (event) => {
+        state.exportIncludeTitle = event.target.checked;
+        persist();
+      });
+      document.getElementById("includeDateExport").addEventListener("change", (event) => {
+        state.exportIncludeDate = event.target.checked;
+        persist();
+      });
+      paperThemeLabel.addEventListener("click", startTitleEditing);
+      paperThemeLabel.addEventListener("keydown", handleTitleLabelKeydown);
+      paperTitleInput.addEventListener("keydown", handleTitleInputKeydown);
+      paperTitleInput.addEventListener("blur", commitTitleEdit);
+
+      document.getElementById("paperStyle").addEventListener("change", (event) => {
+        state.paper = event.target.value;
+        applyPaperStyle();
+        persist();
+      });
+
+      document.getElementById("fontStyle").addEventListener("change", (event) => {
+        state.font = event.target.value;
+        applyFontStyle();
+        renderText();
+        persist();
+      });
+
+      document.getElementById("volumeControl").addEventListener("input", (event) => {
+        state.volume = Number(event.target.value);
+        applyAmbience();
+        persist();
+      });
+
+      document.querySelectorAll(".theme-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.theme = button.dataset.theme;
+          applyTheme();
+          renderText();
+          persist();
+        });
+      });
+
+      document.getElementById("mobileTheme").addEventListener("click", cycleTheme);
+
+      document.getElementById("ambienceOff").addEventListener("click", () => setAmbience("off"));
+      document.getElementById("ambienceRain").addEventListener("click", () => setAmbience("rain"));
+      document.getElementById("ambienceCafe").addEventListener("click", () => setAmbience("cafe"));
+      document.getElementById("ambienceSoft").addEventListener("click", () => setAmbience("soft"));
+
+      document.getElementById("timerToggle").addEventListener("click", toggleTimer);
+      timerMinutes.addEventListener("change", handleTimerMinutesChange);
+
+      window.addEventListener("beforeunload", persist);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) persist();
+      });
+    }
+
+    function focusTyping() {
+      if (state.titleEditing) return;
+      inputProxy.focus({ preventScroll: true });
+      startHint.classList.add("hidden");
+      typingCallout.classList.add("hidden");
+      ghostPlaceholder.classList.remove("visible");
+      keepProxyCursorAtEnd();
+    }
+
+    function keepProxyCursorAtEnd() {
+      if (document.activeElement !== inputProxy) return;
+      try {
+        const end = inputProxy.value.length;
+        inputProxy.setSelectionRange(end, end);
+      } catch (error) {
+        console.debug(error);
+      }
+    }
+
+    function handleBeforeInput(event) {
+      typingCallout.classList.add("hidden");
+      ghostPlaceholder.classList.remove("visible");
+      ghostPlaceholder.classList.add("hidden");
+
+      if (event.inputType === "insertText") {
+        event.preventDefault();
+        insertTextAtCursor(event.data || "");
+        return;
+      }
+
+      if (event.inputType === "insertParagraph") {
+        event.preventDefault();
+        insertTextAtCursor("\n", { isEnter: true });
+        return;
+      }
+
+      if (event.inputType === "insertLineBreak") {
+        event.preventDefault();
+        insertTextAtCursor("\n", { isEnter: true });
+        return;
+      }
+
+      if (event.inputType === "deleteContentBackward") {
+        event.preventDefault();
+        removeBackward();
+        return;
+      }
+
+      if (event.inputType === "insertFromPaste") {
+        event.preventDefault();
+        const pasted = event.data || event.clipboardData?.getData("text/plain") || "";
+        insertTextAtCursor(pasted.replace(/\r\n/g, "\n"));
+      }
+    }
+
+    function handleProxyInputFallback() {
+      if (inputProxy.value.length > 0) {
+        typingCallout.classList.add("hidden");
+        ghostPlaceholder.classList.remove("visible");
+        ghostPlaceholder.classList.add("hidden");
+      }
+
+      if (suppressInputSync) {
+        suppressInputSync = false;
+        lastProxyValue = inputProxy.value;
+        return;
+      }
+
+      const current = inputProxy.value;
+      if (current === lastProxyValue) return;
+
+      if (current.length > lastProxyValue.length) {
+        const inserted = current.slice(lastProxyValue.length);
+        insertTextAtCursor(inserted);
+      } else if (current.length < lastProxyValue.length) {
+        removeBackward();
+      }
+      syncProxyToState();
+    }
+
+    function handleKeydown(event) {
+      triggerKeybedFromKey(event.key);
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        persist();
+        flashStatus("Saved to local storage.");
+        return;
+      }
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "c") {
+        return;
+      }
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v") {
+        return;
+      }
+
+      if (event.key === "Escape" && state.focusMode) {
+        toggleFocusMode();
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        moveCursor(-1);
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        moveCursor(1);
+        return;
+      }
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        moveCursorVertical(-1);
+        return;
+      }
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        moveCursorVertical(1);
+        return;
+      }
+
+      if (event.key === "Home") {
+        event.preventDefault();
+        state.cursorIndex = getLineStart(state.cursorIndex);
+        renderText();
+        return;
+      }
+
+      if (event.key === "End") {
+        event.preventDefault();
+        state.cursorIndex = getLineEnd(state.cursorIndex);
+        renderText();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        event.preventDefault();
+        insertTextAtCursor("    ");
+      }
+    }
+
+    function handleGlobalKeydown(event) {
+      if (event.key === "Escape" && state.focusMode) {
+        event.preventDefault();
+        toggleFocusMode();
+      }
+    }
+
+    function insertTextAtCursor(text, options = {}) {
+      if (!text) return;
+      if (state.titleEditing) commitTitleEdit();
+      triggerKeybedFromText(text, options);
+      const before = state.text.slice(0, state.cursorIndex);
+      const after = state.text.slice(state.cursorIndex);
+      state.text = `${before}${text}${after}`;
+      state.cursorIndex += text.length;
+      state.lastInsertedIndex = state.cursorIndex - 1;
+      noteTypingEvent();
+      pulseTyping();
+      if (options.isEnter || text.includes("\n")) {
+        updatePaperRoll();
+        triggerCarriageReturn();
+        playCarriageSound();
+      } else if (text === " ") {
+        playSpaceSound();
+      } else {
+        playTypeSound();
+      }
+      afterTextMutation();
+    }
+
+    function removeBackward() {
+      if (state.noBackspace) {
+        flashStatus("Backspace-free mode is on.");
+        return;
+      }
+      if (state.cursorIndex <= 0) return;
+      triggerKeybedFromKey("Backspace");
+      state.text = `${state.text.slice(0, state.cursorIndex - 1)}${state.text.slice(state.cursorIndex)}`;
+      state.cursorIndex -= 1;
+      state.lastInsertedIndex = -1;
+      updatePaperRoll();
+      pulseTyping();
+      playTypeSound(0.16, 1600);
+      afterTextMutation();
+    }
+
+    function moveCursor(delta) {
+      state.cursorIndex = clamp(state.cursorIndex + delta, 0, state.text.length);
+      updatePaperRoll();
+      renderText();
+      queuePersist();
+    }
+
+    function moveCursorVertical(direction) {
+      const lines = state.text.split("\n");
+      let runningIndex = 0;
+      let lineIndex = 0;
+      let column = 0;
+
+      for (let i = 0; i < lines.length; i += 1) {
+        const lineLength = lines[i].length;
+        if (state.cursorIndex <= runningIndex + lineLength) {
+          lineIndex = i;
+          column = state.cursorIndex - runningIndex;
+          break;
+        }
+        runningIndex += lineLength + 1;
+      }
+
+      const targetLine = clamp(lineIndex + direction, 0, lines.length - 1);
+      let targetIndex = 0;
+      for (let i = 0; i < targetLine; i += 1) {
+        targetIndex += lines[i].length + 1;
+      }
+      targetIndex += Math.min(column, lines[targetLine].length);
+      state.cursorIndex = targetIndex;
+      updatePaperRoll();
+      renderText();
+      queuePersist();
+    }
+
+    function getLineStart(index) {
+      return state.text.lastIndexOf("\n", index - 1) + 1;
+    }
+
+    function getLineEnd(index) {
+      const end = state.text.indexOf("\n", index);
+      return end === -1 ? state.text.length : end;
+    }
+
+    function afterTextMutation() {
+      if (state.text.length > 0 && !state.writingDate) {
+        updateWritingDate();
+      }
+      updateStats();
+      updatePaperRoll();
+      renderText();
+      syncProxyToState();
+      setSaveState();
+      queuePersist();
+    }
+
+    function pulseTyping() {
+      state.isTyping = true;
+      clearTimeout(typingPulseTimer);
+      typingPulseTimer = setTimeout(() => {
+        state.isTyping = false;
+        const cursor = writerRender.querySelector(".cursor");
+        if (cursor) cursor.classList.remove("typing");
+      }, 520);
+    }
+
+    function renderText() {
+      writerRender.innerHTML = "";
+      const lines = state.text.split("\n");
+      const safeLines = lines.length ? lines : [""];
+      let globalIndex = 0;
+
+      safeLines.forEach((line, lineIndex) => {
+        const lineElement = document.createElement("div");
+        lineElement.className = "writer-line";
+
+        if (line.length === 0) {
+          if (state.cursorIndex === globalIndex) {
+            lineElement.appendChild(createCursor());
+          }
+        } else {
+          for (let i = 0; i < line.length; i += 1) {
+            if (state.cursorIndex === globalIndex) {
+              lineElement.appendChild(createCursor());
+            }
+            lineElement.appendChild(createCharSpan(line[i], globalIndex));
+            globalIndex += 1;
+          }
+          if (state.cursorIndex === globalIndex) {
+            lineElement.appendChild(createCursor());
+          }
+        }
+
+        writerRender.appendChild(lineElement);
+        if (lineIndex < safeLines.length - 1) {
+          globalIndex += 1;
+        }
+      });
+
+      if (state.text.length === 0 && state.cursorIndex === 0) {
+        writerRender.innerHTML = "";
+        const lineElement = document.createElement("div");
+        lineElement.className = "writer-line";
+        lineElement.appendChild(createCursor());
+        writerRender.appendChild(lineElement);
+      }
+
+      const hasText = state.text.length > 0;
+      ghostPlaceholder.classList.toggle("visible", !hasText);
+      ghostPlaceholder.classList.toggle("hidden", hasText);
+      startHint.classList.toggle("hidden", hasText || document.activeElement === inputProxy);
+      typingCallout.classList.toggle("hidden", hasText || document.activeElement === inputProxy);
+      writerRender.style.setProperty("--paper-roll", `${state.paperRollOffset}px`);
+
+      const cursor = writerRender.querySelector(".cursor");
+      if (cursor && state.isTyping) cursor.classList.add("typing");
+      syncCarriage();
+      scrollCursorIntoView();
+    }
+
+    function createCharSpan(char, index) {
+      const span = document.createElement("span");
+      span.className = "char";
+      if (char === " ") span.classList.add("space");
+      span.textContent = char === " " ? "\u00a0" : char;
+
+      const jitter = charVariance(index, char);
+      span.style.setProperty("--char-jitter-y", `${jitter.y}px`);
+      span.style.setProperty("--char-rotate", `${jitter.rotate}deg`);
+      span.style.setProperty("--char-opacity", jitter.opacity);
+
+      if (index === state.lastInsertedIndex) {
+        span.classList.add("fresh");
+      }
+      return span;
+    }
+
+    function createCursor() {
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+      return cursor;
+    }
+
+    function charVariance(index, char) {
+      const seed = ((index + 1) * 9301 + char.charCodeAt(0) * 49297) % 233280;
+      const normal = seed / 233280;
+      const jitterBase = state.theme === "vintage" ? 0.7 : state.theme === "dark" ? 0.35 : 0.2;
+      const rotateBase = state.theme === "vintage" ? 0.45 : state.theme === "dark" ? 0.16 : 0.08;
+      const opacityDrop = state.theme === "vintage" ? 0.14 : state.theme === "dark" ? 0.08 : 0.04;
+      return {
+        y: Number((((normal - 0.5) * jitterBase)).toFixed(2)),
+        rotate: Number((((normal - 0.5) * rotateBase)).toFixed(2)),
+        opacity: String((1 - normal * opacityDrop).toFixed(2))
+      };
+    }
+
+    function scrollCursorIntoView() {
+      const cursor = writerRender.querySelector(".cursor");
+      if (!cursor) return;
+      const shellRect = writerShell.getBoundingClientRect();
+      const cursorRect = cursor.getBoundingClientRect();
+      const lowerBuffer = window.innerWidth <= 760 ? 220 : 28;
+      const upperBuffer = window.innerWidth <= 760 ? 24 : 28;
+      if (cursorRect.bottom > shellRect.bottom - lowerBuffer) {
+        writerShell.scrollTop += cursorRect.bottom - shellRect.bottom + lowerBuffer + 12;
+      }
+      if (cursorRect.top < shellRect.top + upperBuffer) {
+        writerShell.scrollTop -= shellRect.top - cursorRect.top + upperBuffer + 12;
+      }
+    }
+
+    function syncCarriage() {
+      const lineStart = getLineStart(state.cursorIndex);
+      const lineLength = state.cursorIndex - lineStart;
+      const shift = Math.min(140, lineLength * 2.1);
+      roller.style.setProperty("--carriage-shift", `${shift}px`);
+    }
+
+    function noteTypingEvent() {
+      const now = Date.now();
+      state.typingEvents.push(now);
+      state.typingEvents = state.typingEvents.filter((time) => now - time < 60000);
+      updateStats();
+    }
+
+    function updateStats() {
+      const trimmed = state.text.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const chars = state.text.length;
+      const minutes = Math.max(1, Math.ceil(words / 200));
+      const wpm = Math.round(state.typingEvents.length / 5);
+      wordCount.textContent = String(words);
+      charCount.textContent = String(chars);
+      readTime.textContent = words ? `${minutes}m` : "0m";
+      wpmStat.textContent = `${wpm} WPM`;
+    }
+
+    function queuePersist() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        persist();
+        setSaveState();
+      }, 260);
+    }
+
+    function persist() {
+      const safeState = {
+        text: state.text,
+        cursorIndex: state.cursorIndex,
+        soundOn: state.soundOn,
+        volume: state.volume,
+        noBackspace: state.noBackspace,
+        theme: state.theme,
+        paper: state.paper,
+        font: state.font,
+        ink: state.ink,
+        pastelBg: state.pastelBg,
+        exportIncludeTitle: state.exportIncludeTitle,
+        exportIncludeDate: state.exportIncludeDate,
+        promptIndex: state.promptIndex,
+        focusMode: state.focusMode,
+        ambience: state.ambience,
+        timerRunning: state.timerRunning,
+        timerTotalSeconds: state.timerTotalSeconds,
+        timerRemainingSeconds: state.timerRemainingSeconds,
+        title: state.title,
+        fontScale: state.fontScale,
+        writingDate: state.writingDate
+      };
+      localStorage.setItem(storageKey, JSON.stringify(safeState));
+    }
+
+    function restoreState() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      try {
+        const saved = JSON.parse(raw);
+        Object.assign(state, saved);
+        state.title = normalizeTitle(state.title);
+        state.fontScale = clamp(Number(state.fontScale) || 1, 0.82, 1.4);
+        state.cursorIndex = clamp(state.cursorIndex ?? state.text.length, 0, state.text.length);
+      } catch (error) {
+        console.warn("Unable to restore Inkline state", error);
+      }
+    }
+
+    function applyStateToUI() {
+      document.getElementById("volumeControl").value = String(state.volume);
+      document.getElementById("paperStyle").value = state.paper;
+      document.getElementById("fontStyle").value = state.font;
+      document.getElementById("includeTitleExport").checked = state.exportIncludeTitle;
+      document.getElementById("includeDateExport").checked = state.exportIncludeDate;
+      timerMinutes.value = String(Math.round(state.timerTotalSeconds / 60));
+      applyTitle();
+      applyFontScale();
+      applyTheme();
+      applyPastelBackground();
+      applyPaperStyle();
+      applyFontStyle();
+      applyInk(state.ink);
+      syncToggleButtons();
+      if (state.focusMode) document.body.classList.add("distraction-free");
+      applyAmbience();
+      syncProxyToState();
+    }
+
+    function syncProxyToState() {
+      suppressInputSync = true;
+      inputProxy.value = state.text;
+      lastProxyValue = inputProxy.value;
+      keepProxyCursorAtEnd();
+    }
+
+    function syncToggleButtons() {
+      const soundLabel = state.soundOn ? "Sound On" : "Sound Off";
+      document.getElementById("soundToggle").textContent = soundLabel;
+      document.getElementById("mobileSound").textContent = state.soundOn ? "Mute" : "Sound";
+      document.getElementById("soundToggle").classList.toggle("active", state.soundOn);
+
+      document.getElementById("backspaceToggle").classList.toggle("active", state.noBackspace);
+      document.getElementById("backspaceToggle").textContent = state.noBackspace ? "No Backspace" : "Backspace Free";
+
+      document.getElementById("focusToggle").classList.toggle("active", state.focusMode);
+      document.getElementById("mobileFocus").classList.toggle("active", state.focusMode);
+      document.getElementById("focusToggle").textContent = state.focusMode ? "Exit Focus" : "Focus Mode";
+      document.getElementById("mobileFocus").textContent = state.focusMode ? "Exit" : "Focus";
+
+      ["off", "rain", "cafe", "soft"].forEach((mode) => {
+        const id = `ambience${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
+        const element = document.getElementById(id);
+        if (element) element.classList.toggle("active", state.ambience === mode);
+      });
+
+      document.getElementById("fontDown").disabled = state.fontScale <= 0.83;
+      document.getElementById("fontUp").disabled = state.fontScale >= 1.39;
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      syncToggleButtons();
+      if (!state.soundOn) stopAmbience();
+      else applyAmbience();
+      persist();
+    }
+
+    function toggleBackspaceMode() {
+      state.noBackspace = !state.noBackspace;
+      syncToggleButtons();
+      flashStatus(state.noBackspace ? "Backspace-free mode engaged." : "Backspace restored.");
+      persist();
+    }
+
+    function toggleFocusMode() {
+      state.focusMode = !state.focusMode;
+      document.body.classList.toggle("distraction-free", state.focusMode);
+      syncToggleButtons();
+      flashStatus(state.focusMode ? "Focus mode on." : "Focus mode off.");
+      persist();
+    }
+
+    function exitFocusMode() {
+      if (!state.focusMode) return;
+      state.focusMode = false;
+      document.body.classList.remove("distraction-free");
+      syncToggleButtons();
+      flashStatus("Focus mode off.");
+      persist();
+    }
+
+    function setSaveState() {
+      saveState.textContent = state.writingDate || formatWritingDate(new Date());
+    }
+
+    function formatWritingDate(date) {
+      return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function updateWritingDate() {
+      state.writingDate = formatWritingDate(new Date());
+      setSaveState();
+    }
+
+    function applyTheme() {
+      document.body.classList.remove("theme-vintage", "theme-pastel", "theme-dark");
+      document.body.classList.add(`theme-${state.theme}`);
+      document.querySelectorAll(".theme-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.theme === state.theme);
+      });
+      applyPastelBackground();
+    }
+
+    function cycleTheme() {
+      const themes = ["vintage", "pastel", "dark"];
+      state.theme = themes[(themes.indexOf(state.theme) + 1) % themes.length];
+      applyTheme();
+      renderText();
+      persist();
+      flashStatus(`Theme set to ${capitalize(state.theme)}.`);
+    }
+
+    function applyPaperStyle() {
+      document.body.classList.remove("paper-clean", "paper-textured", "paper-aged");
+      document.body.classList.add(`paper-${state.paper}`);
+    }
+
+    function applyFontStyle() {
+      document.body.classList.remove("font-classic", "font-serif");
+      document.body.classList.add(`font-${state.font}`);
+    }
+
+    function buildInkSwatches() {
+      inkSwatches.innerHTML = "";
+      inkOptions.forEach((ink) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "swatch";
+        button.style.background = ink.value;
+        button.setAttribute("aria-label", ink.name);
+        button.dataset.ink = ink.value;
+        button.addEventListener("click", () => {
+          applyInk(ink.value);
+          renderText();
+          persist();
+        });
+        inkSwatches.appendChild(button);
+      });
+      syncInkSwatches();
+    }
+
+    function buildPastelBackgroundSwatches() {
+      pastelBgSwatches.innerHTML = "";
+      pastelBackgroundOptions.forEach((background) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "swatch";
+        button.style.background = background.color;
+        button.setAttribute("aria-label", background.name);
+        button.dataset.pastelBg = background.value;
+        button.addEventListener("click", () => {
+          state.pastelBg = background.value;
+          applyPastelBackground();
+          persist();
+        });
+        pastelBgSwatches.appendChild(button);
+      });
+      syncPastelBackgroundSwatches();
+    }
+
+    function applyInk(value) {
+      state.ink = value;
+      document.documentElement.style.setProperty("--ink", value);
+      syncInkSwatches();
+    }
+
+    function syncInkSwatches() {
+      inkSwatches.querySelectorAll(".swatch").forEach((swatch) => {
+        swatch.classList.toggle("active", swatch.dataset.ink === state.ink);
+      });
+    }
+
+    function applyPastelBackground() {
+      if (state.theme === "pastel") {
+        document.body.dataset.pastelBg = state.pastelBg || "pink";
+      } else {
+        delete document.body.dataset.pastelBg;
+      }
+      syncPastelBackgroundSwatches();
+    }
+
+    function syncPastelBackgroundSwatches() {
+      pastelBgSwatches.querySelectorAll(".swatch").forEach((swatch) => {
+        swatch.classList.toggle("active", swatch.dataset.pastelBg === state.pastelBg);
+      });
+    }
+
+    function updatePrompt(randomize = true) {
+      if (randomize) {
+        let nextIndex = Math.floor(Math.random() * promptPool.length);
+        if (promptPool.length > 1 && nextIndex === state.promptIndex) {
+          nextIndex = (nextIndex + 1) % promptPool.length;
+        }
+        state.promptIndex = nextIndex;
+      }
+      promptText.textContent = promptPool[state.promptIndex];
+      persist();
+    }
+
+    function normalizeTitle(value) {
+      const cleaned = (value || "").trim().replace(/\s+/g, " ");
+      if (!cleaned || cleaned.toUpperCase() === "VINTAGE STUDY") return defaultPaperTitle;
+      return cleaned;
+    }
+
+    function applyTitle() {
+      paperThemeLabel.textContent = normalizeTitle(state.title);
+      paperTitleInput.value = normalizeTitle(state.title) === defaultPaperTitle ? "" : state.title;
+    }
+
+    function startTitleEditing() {
+      state.titleEditing = true;
+      paperThemeLabel.classList.add("hidden");
+      titleEditHint.classList.add("hidden");
+      paperTitleInput.classList.remove("hidden");
+      paperTitleInput.value = normalizeTitle(state.title) === defaultPaperTitle ? "" : state.title;
+      paperTitleInput.focus({ preventScroll: true });
+      paperTitleInput.select();
+    }
+
+    function commitTitleEdit() {
+      if (!state.titleEditing) return;
+      state.title = normalizeTitle(paperTitleInput.value);
+      state.titleEditing = false;
+      paperTitleInput.classList.add("hidden");
+      paperThemeLabel.classList.remove("hidden");
+      titleEditHint.classList.remove("hidden");
+      applyTitle();
+      queuePersist();
+      flashStatus("Writing space title updated.");
+    }
+
+    function cancelTitleEdit() {
+      state.titleEditing = false;
+      paperTitleInput.classList.add("hidden");
+      paperThemeLabel.classList.remove("hidden");
+      titleEditHint.classList.remove("hidden");
+      applyTitle();
+    }
+
+    function handleTitleInputKeydown(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        commitTitleEdit();
+        focusTyping();
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        cancelTitleEdit();
+        focusTyping();
+      }
+    }
+
+    function handleTitleLabelKeydown(event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        startTitleEditing();
+      }
+    }
+
+    function insertPromptIntoText() {
+      const prompt = promptPool[state.promptIndex];
+      const prefix = state.text.trim() ? "\n\n" : "";
+      insertTextAtCursor(`${prefix}${prompt}\n\n`);
+      focusTyping();
+      flashStatus("Prompt added to the page.");
+    }
+
+    function vintagePolish() {
+      const text = state.text.trim();
+      if (!text) {
+        flashStatus("Write a few lines first.");
+        return;
+      }
+      state.text = state.text
+        .replace(/\bcan't\b/gi, "cannot")
+        .replace(/\bdon't\b/gi, "do not")
+        .replace(/\bI'm\b/gi, "I am")
+        .replace(/\bvery\b/gi, "quietly")
+        .replace(/\breally\b/gi, "rather")
+        .replace(/\bgood\b/gi, "fine")
+        .replace(/!/g, ".")
+        .replace(/\?+/g, "...");
+      state.cursorIndex = state.text.length;
+      state.lastInsertedIndex = -1;
+      afterTextMutation();
+      flashStatus("Text polished into a gentler vintage tone.");
+    }
+
+    function clearText() {
+      state.text = "";
+      state.cursorIndex = 0;
+      state.lastInsertedIndex = -1;
+      state.paperRollOffset = 0;
+      afterTextMutation();
+      flashStatus("Paper cleared.");
+      focusTyping();
+    }
+
+    function adjustFontScale(delta) {
+      state.fontScale = clamp(Number((state.fontScale + delta).toFixed(2)), 0.82, 1.4);
+      applyFontScale();
+      syncToggleButtons();
+      renderText();
+      persist();
+    }
+
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--type-scale", String(state.fontScale));
+    }
+
+    function buildExportText() {
+      const sections = [];
+      if (state.exportIncludeTitle && normalizeTitle(state.title)) {
+        sections.push(normalizeTitle(state.title));
+      }
+      if (state.exportIncludeDate && state.writingDate) {
+        sections.push(state.writingDate);
+      }
+      if (sections.length) sections.push("");
+      sections.push(state.text);
+      return sections.join("\r\n");
+    }
+
+    function exportTxt() {
+      const content = "\uFEFF" + buildExportText();
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      downloadBlob(blob, `inkline-${Date.now()}.txt`);
+      flashStatus("TXT download started.");
+    }
+
+    function exportPdf() {
+      document.body.classList.toggle("print-hide-title", !state.exportIncludeTitle);
+      document.body.classList.toggle("print-hide-date", !state.exportIncludeDate);
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("print-hide-title", "print-hide-date");
+      }, 500);
+      flashStatus("Print dialog opened for PDF export.");
+    }
+
+    function exportImage() {
+      const exportText = buildExportText();
+      const lines = exportText.split("\n");
+      const width = 1600;
+      const padding = 120;
+      const lineHeight = 50;
+      const height = Math.max(1200, padding * 2 + (lines.length + 4) * lineHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      const paperColor = getComputedStyle(document.body).getPropertyValue("--paper").trim();
+      const inkColor = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+      ctx.fillStyle = paperColor;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = "rgba(0,0,0,0.03)";
+      for (let y = padding + 10; y < height - padding; y += lineHeight) {
+        ctx.fillRect(padding - 20, y + 18, width - padding * 2 + 40, 1);
+      }
+
+      ctx.fillStyle = inkColor;
+      ctx.font = state.font === "serif" ? "36px Georgia" : "32px Courier New";
+      lines.forEach((line, index) => {
+        const chars = [...line];
+        let x = padding;
+        chars.forEach((char, charIndex) => {
+          const variance = charVariance(charIndex + index * 120, char);
+          ctx.globalAlpha = Number(variance.opacity);
+          ctx.save();
+          ctx.translate(x, padding + lineHeight * (index + 1) + variance.y);
+          ctx.rotate((variance.rotate * Math.PI) / 180);
+          ctx.fillText(char, 0, 0);
+          ctx.restore();
+          x += ctx.measureText(char || " ").width;
+        });
+      });
+      ctx.globalAlpha = 1;
+
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          flashStatus("Image export failed.");
+          return;
+        }
+        downloadBlob(blob, `inkline-${Date.now()}.png`);
+        flashStatus("Image export started.");
+      });
+    }
+
+    function copyText() {
+      navigator.clipboard.writeText(state.text).then(() => {
+        flashStatus("Copied to clipboard.");
+      }).catch(() => {
+        flashStatus("Clipboard copy was blocked.");
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function flashStatus(message) {
+      statusline.textContent = message;
+      statusline.classList.add("show");
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => statusline.classList.remove("show"), 2200);
+    }
+
+    function triggerCarriageReturn() {
+      paper.classList.remove("returning");
+      void paper.offsetWidth;
+      paper.classList.add("returning");
+      paper.classList.add("shaking");
+      setTimeout(() => paper.classList.remove("shaking"), 120);
+      typewriterVisual.classList.add("bump");
+      setTimeout(() => typewriterVisual.classList.remove("bump"), 180);
+    }
+
+    function updatePaperRoll() {
+      const currentLine = state.text.slice(0, state.cursorIndex).split("\n").length - 1;
+      const visibleAnchorLines = 2;
+      const lineHeight = parseFloat(getComputedStyle(writerRender).lineHeight) || 32;
+      const lineStep = Math.round(lineHeight * 0.62);
+      const extraLines = Math.max(0, currentLine - visibleAnchorLines);
+      state.paperRollOffset = -extraLines * lineStep;
+      writerRender.style.setProperty("--paper-roll", `${state.paperRollOffset}px`);
+    }
+
+    function buildKeybed() {
+      keybed.innerHTML = "";
+      keybedRows.forEach((row) => {
+        const rowElement = document.createElement("div");
+        rowElement.className = "keybed-row";
+
+        row.forEach((keyName) => {
+          const key = document.createElement("div");
+          key.className = "keycap";
+          key.dataset.key = keyName;
+          if (keyName === "SPACE") key.classList.add("space");
+          if (keyName === "ENTER" || keyName === "BACKSPACE") key.classList.add("wide");
+
+          const label = document.createElement("span");
+          label.className = "keycap-label";
+          label.textContent = formatKeyLabel(keyName);
+          key.appendChild(label);
+          rowElement.appendChild(key);
+        });
+
+        keybed.appendChild(rowElement);
+      });
+    }
+
+    function formatKeyLabel(keyName) {
+      if (keyName === "ENTER") return "RETURN";
+      if (keyName === "BACKSPACE") return "BACK";
+      if (keyName === "SPACE") return "SPACE";
+      return keyName;
+    }
+
+    function normalizePressedKey(key) {
+      if (!key) return "";
+      if (key === " ") return "SPACE";
+      if (key === "Enter") return "ENTER";
+      if (key === "Backspace") return "BACKSPACE";
+      if (/^[a-z]$/i.test(key)) return key.toUpperCase();
+      return "";
+    }
+
+    function triggerKeybedFromKey(key) {
+      const normalized = normalizePressedKey(key);
+      if (!normalized) return;
+
+      const activeKey = keybed.querySelector(`[data-key="${normalized}"]`);
+      if (!activeKey) return;
+
+      activeKey.classList.remove("active");
+      void activeKey.offsetWidth;
+      activeKey.classList.add("active");
+
+      const existingTimer = keybedPulseTimers.get(normalized);
+      if (existingTimer) clearTimeout(existingTimer);
+
+      const timer = setTimeout(() => {
+        activeKey.classList.remove("active");
+        keybedPulseTimers.delete(normalized);
+      }, 130);
+
+      keybedPulseTimers.set(normalized, timer);
+    }
+
+    function triggerKeybedFromText(text, options = {}) {
+      if (options.isEnter || text.includes("\n")) {
+        triggerKeybedFromKey("Enter");
+        return;
+      }
+      if (text === " ") {
+        triggerKeybedFromKey(" ");
+        return;
+      }
+      const lastChar = text[text.length - 1];
+      if (lastChar) triggerKeybedFromKey(lastChar);
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function createNoiseBurst(duration, gainValue, frequency) {
+      const ctx = getAudioContext();
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * duration), ctx.sampleRate);
+      const channel = buffer.getChannelData(0);
+      for (let i = 0; i < channel.length; i += 1) {
+        channel[i] = (Math.random() * 2 - 1) * Math.exp(-i / (channel.length / 4));
+      }
+
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      source.buffer = buffer;
+      filter.type = "bandpass";
+      filter.frequency.value = frequency;
+      gain.gain.value = gainValue;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+      source.stop(ctx.currentTime + duration);
+    }
+
+    function playTypeSound(gainMultiplier = 0.22, frequency = 2500) {
+      if (!state.soundOn) return;
+      createNoiseBurst(0.035, state.volume * gainMultiplier, frequency + Math.random() * 300);
+    }
+
+    function playSpaceSound() {
+      if (!state.soundOn) return;
+      createNoiseBurst(0.03, state.volume * 0.12, 1400);
+    }
+
+    function playCarriageSound() {
+      if (!state.soundOn) return;
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const click = ctx.createOscillator();
+      const clickGain = ctx.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(145, ctx.currentTime + 0.17);
+      gain.gain.setValueAtTime(state.volume * 0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+
+      click.type = "square";
+      click.frequency.setValueAtTime(900, ctx.currentTime);
+      clickGain.gain.setValueAtTime(state.volume * 0.06, ctx.currentTime);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+
+      osc.connect(gain);
+      click.connect(clickGain);
+      gain.connect(ctx.destination);
+      clickGain.connect(ctx.destination);
+
+      osc.start();
+      click.start();
+      osc.stop(ctx.currentTime + 0.18);
+      click.stop(ctx.currentTime + 0.05);
+    }
+
+    function setAmbience(mode) {
+      state.ambience = mode;
+      applyAmbience();
+      syncToggleButtons();
+      persist();
+    }
+
+    function stopAmbience() {
+      ambienceNodes.forEach((node) => {
+        try {
+          node.stop?.();
+        } catch (error) {
+          console.debug(error);
+        }
+        try {
+          node.disconnect?.();
+        } catch (error) {
+          console.debug(error);
+        }
+      });
+      ambienceNodes = [];
+    }
+
+    function applyAmbience() {
+      stopAmbience();
+      if (!state.soundOn || state.ambience === "off") {
+        syncToggleButtons();
+        return;
+      }
+
+      const ctx = getAudioContext();
+      if (state.ambience === "rain") createRainAmbience(ctx);
+      if (state.ambience === "cafe") createCafeAmbience(ctx);
+      if (state.ambience === "soft") createSoftAmbience(ctx);
+      syncToggleButtons();
+    }
+
+    function createRainAmbience(ctx) {
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      filter.type = "lowpass";
+      filter.frequency.value = 1500;
+      gain.gain.value = state.volume * 0.07;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+      ambienceNodes = [source, filter, gain];
+    }
+
+    function createCafeAmbience(ctx) {
+      const oscA = ctx.createOscillator();
+      const oscB = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscA.type = "sine";
+      oscB.type = "triangle";
+      oscA.frequency.value = 210;
+      oscB.frequency.value = 320;
+      gain.gain.value = state.volume * 0.016;
+      oscA.connect(gain);
+      oscB.connect(gain);
+      gain.connect(ctx.destination);
+      oscA.start();
+      oscB.start();
+      ambienceNodes = [oscA, oscB, gain];
+    }
+
+    function createSoftAmbience(ctx) {
+      const osc = ctx.createOscillator();
+      const tremolo = ctx.createOscillator();
+      const tremGain = ctx.createGain();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = 440;
+      tremolo.frequency.value = 4;
+      tremGain.gain.value = state.volume * 0.01;
+      gain.gain.value = state.volume * 0.018;
+      tremolo.connect(tremGain);
+      tremGain.connect(gain.gain);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      tremolo.start();
+      ambienceNodes = [osc, tremolo, tremGain, gain];
+    }
+
+    function handleTimerMinutesChange() {
+      const minutes = clamp(Number(timerMinutes.value) || 15, 1, 90);
+      timerMinutes.value = String(minutes);
+      state.timerTotalSeconds = minutes * 60;
+      if (!state.timerRunning) state.timerRemainingSeconds = state.timerTotalSeconds;
+      updateTimerUI();
+      persist();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        flashStatus("Focus timer paused.");
+        return;
+      }
+      if (state.timerRemainingSeconds <= 0) {
+        state.timerRemainingSeconds = state.timerTotalSeconds;
+      }
+      state.timerRunning = true;
+      timerInterval = setInterval(() => {
+        state.timerRemainingSeconds -= 1;
+        updateTimerUI();
+        if (state.timerRemainingSeconds <= 0) {
+          stopTimer();
+          state.timerRemainingSeconds = 0;
+          updateTimerUI();
+          flashStatus("Focus timer complete.");
+          playCarriageSound();
+        }
+      }, 1000);
+      updateTimerUI();
+      persist();
+    }
+
+    function stopTimer() {
+      state.timerRunning = false;
+      clearInterval(timerInterval);
+      updateTimerUI();
+      persist();
+    }
+
+    function updateTimerUI() {
+      timerReadout.textContent = formatTime(state.timerRemainingSeconds);
+      document.getElementById("timerToggle").textContent = state.timerRunning ? "Pause" : "Start";
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function capitalize(value) {
+      return value.charAt(0).toUpperCase() + value.slice(1);
+    }
+
+    init();
+  </script>
+</body>
+</html>
